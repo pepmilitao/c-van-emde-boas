@@ -108,11 +108,8 @@ vEB* delecao_hash(vEBhash* vebH, unsigned long estrela) {
         }
     }
 
-    if (4 * vebH->n < vebH->m && vebH->m > 2) {
-        halfing(vebH);
-        ret->u /= 2;
-    }
-        return ret;
+    if (4 * vebH->n < vebH->m && vebH->m > 2) halfing(vebH);
+    return ret;
 }
 
 // van Emde Boas
@@ -260,8 +257,10 @@ void delecao_item_veb(vEB* V, unsigned long x) {
         }
         unsigned long first_cluster = *V->summary->min;
         vEB* cluster_i = busca_hash(V->cluster, first_cluster);
-        x = indice(V, first_cluster, *cluster_i->min);
-        *V->min = x;
+        unsigned long novo_min = indice(V, first_cluster, *cluster_i->min);
+
+        *V->min = novo_min;
+        x = novo_min;
     }
 
     unsigned long i = alto(V, x);

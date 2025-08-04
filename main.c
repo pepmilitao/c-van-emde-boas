@@ -1,45 +1,35 @@
 #include <stdio.h>
+#include <string.h>
 #include "veb.h"
 
 int main() {
-    int exp = 32;
-    printf("Criando árvore vEB com universo 2^%d...\n", exp);
-    vEB* V = cria_veb(1UL << exp); // universo de 0 a 65535
+    vEB* V = cria_veb(1UL << 32);
+    char op[3];
+    unsigned long key, aux;
 
-    // Inserções conforme desejado
-    int valores[] = {102, 268, 322, 14756, 456, 728, 152, 0, 65535};
-    int n = sizeof(valores) / sizeof(valores[0]);
-
-    printf("Inserindo valores...\n");
-    for (int i = 0; i < n; ++i) {
-        insercao_veb(V, valores[i]);
-        printf("Inserido: %d\n", valores[i]);
+    for(;;) {
+        scanf("%s", op);
+        if (strcmp(op, "INC") == 0) {
+            scanf(" %lu", &key);
+            insercao_veb(V, key);
+            printf("INC %lu\n", key);
+        } else if (strcmp(op, "REM") == 0) {
+            scanf(" %lu", &key);
+            delecao_item_veb(V, key);
+            printf("REM %lu\n", key);
+        } else if (strcmp(op, "SUC") == 0) {
+            scanf(" %lu", &key);
+            aux = sucessor(V, key);
+            printf("SUC %lu\n%lu\n", key, aux);
+        } else if (strcmp(op, "PRE") == 0) {
+            scanf(" %lu", &key);
+            aux = predecessor(V, key);
+            printf("PRE %lu\n%lu\n", key, aux);
+        } else if (strcmp(op, "IMP") == 0) {
+            imprecao_veb(V);
+        } else {
+            break;
+        }
     }
-
-    printf("\n--- Impressão da árvore ---\n");
-    imprecao_veb(V);
-
-    printf("\n--- Testes de sucessor ---\n");
-    for (int i = 0; i < n; ++i) {
-        int s = sucessor(V, valores[i]);
-        printf("Sucessor de %d: %d\n", valores[i], s);
-    }
-
-    printf("\n--- Testes de predecessor ---\n");
-    for (int i = 0; i < n; ++i) {
-        int p = predecessor(V, valores[i]);
-        printf("Predecessor de %d: %d\n", valores[i], p);
-    }
-
-    printf("\n--- Testando deleção ---\n");
-    for (int i = 0; i < n; ++i) {
-        printf("Removendo: %d\n", valores[i]);
-        delecao_item_veb(V, valores[i]);
-        imprecao_veb(V);
-    }
-
-    printf("\nLiberando memória...\n");
-    libera_veb(V);
-
     return 0;
 }
