@@ -5,11 +5,11 @@
 
 // Tabela hash
 
-int hash(int estrela, int m) {
+unsigned long hash(unsigned long estrela, unsigned long m) {
     return estrela % m;
 }
 
-vEBhash* cria_tabela(int m) {
+vEBhash* cria_tabela(unsigned long m) {
     vEBhash* vebH = malloc(sizeof(vEBhash));
     if (!vebH) return NULL;
     vebH->n = 0;
@@ -22,7 +22,7 @@ vEBhash* cria_tabela(int m) {
     return vebH;
 }
 
-vEBpar* cria_par(int estrela, vEB* estrutura) {
+vEBpar* cria_par(unsigned long estrela, vEB* estrutura) {
     vEBpar* novo = malloc(sizeof(vEBpar));
     if (!novo) return NULL;
     novo->estrela = estrela;
@@ -31,7 +31,7 @@ vEBpar* cria_par(int estrela, vEB* estrutura) {
 }
 
 void doubling(vEBhash* vebH) {
-    int old_m = vebH->m;
+    unsigned long old_m = vebH->m;
     vEBpar** antiga = vebH->tabela;
 
     vebH->m *= 2;
@@ -48,7 +48,7 @@ void doubling(vEBhash* vebH) {
 }
 
 void halfing(vEBhash* vebH) {
-    int old_m = vebH->m;
+    unsigned long old_m = vebH->m;
     vEBpar** antiga = vebH->tabela;
 
     vebH->m /= 2;
@@ -64,15 +64,15 @@ void halfing(vEBhash* vebH) {
     free(antiga);
 }
 
-void insercao_hash(vEBhash* vebH, int estrela, vEB* estrutura) {
+void insercao_hash(vEBhash* vebH, unsigned long estrela, vEB* estrutura) {
     if (4 * vebH->n > 3 * vebH->m) {
         estrutura->u *= 2;
         doubling(vebH);
     };
 
-    int indice = hash(estrela, vebH->m);
-    for (int i = 0; i < vebH->m; ++i) {
-        int t = hash(indice + i, vebH->m);
+    unsigned long indice = hash(estrela, vebH->m);
+    for (unsigned long i = 0; i < vebH->m; ++i) {
+        unsigned long t = hash(indice + i, vebH->m);
         if (vebH->tabela[t] == NULL) {
             vebH->tabela[t] = cria_par(estrela, estrutura);
             vebH->n++;
@@ -81,10 +81,10 @@ void insercao_hash(vEBhash* vebH, int estrela, vEB* estrutura) {
     }
 }
 
-vEB* busca_hash(vEBhash* vebH, int estrela) {
-    int indice = hash(estrela, vebH->m);
-    for (int i = 0; i < vebH->m; ++i) {
-        int t = hash(indice + i, vebH->m);
+vEB* busca_hash(vEBhash* vebH, unsigned long estrela) {
+    unsigned long indice = hash(estrela, vebH->m);
+    for (unsigned long i = 0; i < vebH->m; ++i) {
+        unsigned long t = hash(indice + i, vebH->m);
         if (vebH->tabela[t] != NULL &&
             vebH->tabela[t]->estrela == estrela)
             return vebH->tabela[t]->estrutura;
@@ -92,11 +92,11 @@ vEB* busca_hash(vEBhash* vebH, int estrela) {
     return NULL;
 }
 
-vEB* delecao_hash(vEBhash* vebH, int estrela) {
-    int indice = hash(estrela, vebH->m);
+vEB* delecao_hash(vEBhash* vebH, unsigned long estrela) {
+    unsigned long indice = hash(estrela, vebH->m);
     vEB* ret = NULL;
-    for (int i = 0; i < vebH->m; ++i) {
-        int t = hash(indice + i, vebH->m);
+    for (unsigned long i = 0; i < vebH->m; ++i) {
+        unsigned long t = hash(indice + i, vebH->m);
         if (vebH->tabela[t] != NULL &&
             vebH->tabela[t]->estrela == estrela) {
 
@@ -117,182 +117,191 @@ vEB* delecao_hash(vEBhash* vebH, int estrela) {
 
 // van Emde Boas
 
-vEB* cria_veb(int u) {
+vEB* cria_veb(unsigned long u) {
     vEB* V = malloc(sizeof(vEB));
     if (!V) return NULL;
     V->u = u;
-    V->min = V->max = -1;
+    V->min = V->max = NULL;
+    V->summary = NULL;
 
     if (u <= 2) {
-        V->summary = NULL;
         V->cluster = NULL;
     } else {
-        int ru = (int)ceil(sqrt(u));
-        V->summary = cria_veb(ru);
+        unsigned long ru = (unsigned long)ceil(sqrt(u));
         V->cluster = cria_tabela(2);
     }
     return V;
 }
 
-int alto(vEB* V, int x) {
-    int ru = (int)ceil(sqrt(V->u));
+unsigned long alto(vEB* V, unsigned long x) {
+    unsigned long ru = (unsigned long)ceil(sqrt(V->u));
     return x / ru;
 }
 
-int baixo(vEB* V, int x) {
-    int ru = (int)ceil(sqrt(V->u));
+unsigned long baixo(vEB* V, unsigned long x) {
+    unsigned long ru = (unsigned long)ceil(sqrt(V->u));
     return x % ru;
 }
 
-int indice(vEB* V, int x, int y) {
-    int ru = (int)ceil(sqrt(V->u));
+unsigned long indice(vEB* V, unsigned long x, unsigned long y) {
+    unsigned long ru = (unsigned long)ceil(sqrt(V->u));
     return x * ru + y;
 }
 
-int sucessor(vEB* V, int x) {
-    if (V == NULL || V->min == -1) return -1;
-    if (x < V->min) return V->min;
-    if (x >= V->max) return -1;
+unsigned long sucessor(vEB* V, unsigned long x) {
+    if (V == NULL || V->min == NULL) return -1;
+    if (x < *V->min) return *V->min;
+    if (V->max == NULL | x >= *V->max) return -1;
 
     if (V->u == 2) {
-        if (x == 0 && V->max == 1) return 1;
+        if (x == 0 && *V->max == 1) return 1;
         return -1;
     }
 
-    int i = alto(V, x);
-    int offset = baixo(V, x);
+    unsigned long i = alto(V, x);
+    unsigned long offset = baixo(V, x);
 
     vEB* cluster_i = (V->cluster != NULL) ? busca_hash(V->cluster, i) : NULL;
 
-    if (cluster_i != NULL && cluster_i->max != -1 && offset < cluster_i->max) {
-        int j = sucessor(cluster_i, offset);
+    if (cluster_i && cluster_i->max && offset < *cluster_i->max) {
+        unsigned long j = sucessor(cluster_i, offset);
         return indice(V, i, j);
     } else {
         if (V->summary == NULL) return -1;
-        int i_succ = sucessor(V->summary, i);
+        unsigned long i_succ = sucessor(V->summary, i);
         if (i_succ == -1) return -1;
 
         vEB* cluster_succ = busca_hash(V->cluster, i_succ);
         if (cluster_succ == NULL) return -1;
 
-        return indice(V, i_succ, cluster_succ->min);
+        return indice(V, i_succ, *cluster_succ->min);
     }
 }
 
-int predecessor(vEB* V, int x) {
-    if (V == NULL || V->min == -1) return -1;
-    if (x <= V->min) return -1;
-    if (x > V->max) return V->max;
+unsigned long predecessor(vEB* V, unsigned long x) {
+    if (V == NULL || V->min == NULL) return -1;
+    if (x <= *V->min) return -1;
+    if (V->max && x > *V->max) return *V->max;
 
     if (V->u == 2) {
         if (x == 1 && V->min == 0) return 0;
         return -1;
     }
 
-    int i = alto(V, x);
-    int offset = baixo(V, x);
+    unsigned long i = alto(V, x);
+    unsigned long offset = baixo(V, x);
 
     vEB* cluster_i = (V->cluster != NULL) ? busca_hash(V->cluster, i) : NULL;
 
-    if (cluster_i != NULL && cluster_i->min != -1 && offset > cluster_i->min) {
-        int j = predecessor(cluster_i, offset);
+    if (cluster_i && cluster_i && offset > *cluster_i->min) {
+        unsigned long j = predecessor(cluster_i, offset);
         return indice(V, i, j);
-    } else {
-        if (V->summary == NULL) return V->min;
-        int i_pred = predecessor(V->summary, i);
-        if (i_pred == -1) return V->min;
-
-        vEB* cluster_pred = busca_hash(V->cluster, i_pred);
-        if (cluster_pred == NULL) return V->min;
-
-        return indice(V, i_pred, cluster_pred->max);
     }
+
+    if (V->summary == NULL) return *V->min;
+    unsigned long i_pred = predecessor(V->summary, i);
+    if (i_pred == -1) return *V->min;
+
+    vEB* cluster_pred = busca_hash(V->cluster, i_pred);
+    if (cluster_pred == NULL) return *V->min;
+
+    return indice(V, i_pred, *cluster_pred->max);
 }
 
-void insercao_veb(vEB* V, int x) {
-    if (V->min == -1) {
-        V->min = V->max = x;
+void insercao_veb(vEB* V, unsigned long x) {
+    if (V->min == NULL) {
+        V->min = malloc(sizeof(unsigned long));
+        V->max = malloc(sizeof(unsigned long));
+        *V->min = *V->max = x;
         return;
     }
 
     if (V->u == 2) {
-        if (x < V->min) V->min = x;
-        if (x > V->max) V->max = x;
+        if (x < *V->min) *V->min = x;
+        if (x > *V->max) *V->max = x;
         return;
     }
 
-    if (x < V->min) {
-        int temp = x;
-        x = V->min;
-        V->min = temp;
+    if (x < *V->min) {
+        unsigned long temp = x;
+        x = *V->min;
+        *V->min = temp;
     }
-    if (x > V->max) V->max = x;
+    if (x > *V->max) *V->max = x;
 
-    int i = alto(V, x);
-    int offset = baixo(V, x);
+    unsigned long i = alto(V, x);
+    unsigned long offset = baixo(V, x);
     vEB* cluster_i = busca_hash(V->cluster, i);
 
     if (cluster_i == NULL) {
-        cluster_i = cria_veb((int)ceil(sqrt(V->u)));
+        cluster_i = cria_veb((unsigned long)ceil(sqrt(V->u)));
         insercao_hash(V->cluster, i, cluster_i);
     }
 
-    if (cluster_i->min == -1) {
+    if (cluster_i->min == NULL) {
+        if (V->summary == NULL) V->summary = cria_veb((unsigned long)ceil(sqrt(V->u)));
         insercao_veb(V->summary, i);
-        cluster_i->min = cluster_i->max = offset;
+        cluster_i->min = malloc(sizeof(unsigned long));
+        cluster_i->max = malloc(sizeof(unsigned long));
+        *cluster_i->min = *cluster_i->max = offset;
     } else {
         insercao_veb(cluster_i, offset);
     }
 }
 
-void delecao_item_veb(vEB* V, int x) {
-    if (V == NULL || V->min == -1) return;
+void delecao_item_veb(vEB* V, unsigned long x) {
+    if (V == NULL || V->min == NULL) return;
 
-    if (x == V->min) {
-        if (V->summary == NULL || V->summary->min == -1) {
-            V->min = V->max = -1;
+    if (x == *V->min) {
+        if (V->summary == NULL || V->summary->min == NULL) {
+            free(V->min); free(V->max);
+            V->min = V->max = NULL;
             return;
         }
-        int first_cluster = V->summary->min;
+        unsigned long first_cluster = *V->summary->min;
         vEB* cluster_i = busca_hash(V->cluster, first_cluster);
-        x = V->min = indice(V, first_cluster, cluster_i->min);
+        x = indice(V, first_cluster, *cluster_i->min);
+        *V->min = x;
     }
 
-    int i = alto(V, x);
-    int offset = baixo(V, x);
+    unsigned long i = alto(V, x);
+    unsigned long offset = baixo(V, x);
     vEB* cluster_i = busca_hash(V->cluster, i);
+
     if (cluster_i == NULL) return;
 
     delecao_item_veb(cluster_i, offset);
 
-    if (cluster_i->min == -1) {
+    if (cluster_i->min == NULL) {
         delecao_hash(V->cluster, i);
         delecao_item_veb(V->summary, i);
     }
 
-    if (x == V->max) {
-        if (V->summary == NULL || V->summary->max == -1) {
-            V->max = V->min;
+    if (V->max && x == *V->max) {
+        if (V->summary == NULL || V->summary->max == NULL) {
+            free(V->max);
+            V->max = malloc(sizeof(unsigned long));
+            *V->max = *V->min;
         } else {
-            int last_cluster = V->summary->max;
+            unsigned long last_cluster = *V->summary->max;
             cluster_i = busca_hash(V->cluster, last_cluster);
-            V->max = indice(V, last_cluster, cluster_i->max);
+            *V->max = indice(V, last_cluster, *cluster_i->max);
         }
     }
 }
 
 void imprecao_veb(vEB* V) {
-    if (V->min == -1) return;
+    if (V->min == NULL) return;
 
     printf("IMP\n");
-    printf("Min: %d", V->min);
-    int ru = (int)ceil(sqrt(V->u));  // número real de clusters
+    printf("Min: %lu", *V->min);
+    unsigned long ru = (unsigned long)ceil(sqrt(V->u));  // número real de clusters
 
-    for (int i = 0; i < ru; i++) {
+    for (unsigned long i = 0; i < ru; i++) {
         vEB* c = busca_hash(V->cluster, i);
-        if (c != NULL && c->min != -1) {
-            printf(", C[%d]: %d", i, indice(V, i, c->min));
-            if (c->min != c->max) printf(", %d", indice(V, i, c->max));
+        if (c && c->min) {
+            printf(", C[%lu]: %lu", i, indice(V, i, *c->min));
+            if (c->min != c->max) printf(", %lu", indice(V, i, *c->max));
         }
     }
     printf("\n");
@@ -301,7 +310,7 @@ void imprecao_veb(vEB* V) {
 void libera_tabela(vEBhash* tabela) {
     if (tabela == NULL) return;
 
-    for (int i = 0; i < tabela->m; ++i) {
+    for (unsigned long i = 0; i < tabela->m; ++i) {
         if (tabela->tabela[i] != NULL) {
             libera_veb(tabela->tabela[i]->estrutura);
             free(tabela->tabela[i]);

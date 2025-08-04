@@ -1,11 +1,10 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "veb.h"
 
 int main() {
-    int exp = 30;
+    int exp = 32;
     printf("Criando árvore vEB com universo 2^%d...\n", exp);
-    vEB* V = cria_veb(1 << exp); // universo de 0 a 65535
+    vEB* V = cria_veb(1UL << exp); // universo de 0 a 65535
 
     // Inserções conforme desejado
     int valores[] = {102, 268, 322, 14756, 456, 728, 152, 0, 65535};
