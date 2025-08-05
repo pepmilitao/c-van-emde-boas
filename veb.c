@@ -71,7 +71,10 @@ void halfing(vEBhash* vebH) {
 
 void insercao_hash(vEBhash* vebH, unsigned long estrela, vEB* estrutura) {
     //75% da tabela ocupada, então deve ser duplicada
-    if (4 * vebH->n >= 3 * vebH->m) doubling(vebH);
+    if (4 * vebH->n >= 3 * vebH->m) {
+        estrutura->u *= 2;
+        doubling(vebH);
+    }
 
     unsigned long indice = hash(estrela, vebH->m);
     //busca uma posição para inserir valor novo
@@ -120,7 +123,9 @@ vEB* delecao_hash(vEBhash* vebH, unsigned long estrela) {
     }
 
     //25% da tabela ocupada, diminuir pela metade
-    if (4 * vebH->n <= vebH->m && vebH->m > 2) halfing(vebH);
+    if (4 * vebH->n <= vebH->m && vebH->m > 2) {
+        halfing(vebH);
+    }
     return ret;
 }
 
@@ -182,63 +187,68 @@ unsigned long sucessor(vEB* V, unsigned long x) {
     //valor menor que o mínimo, sucessor é o mínimo
     if (x < *V->min) return *V->min;
 
-    //se não tem máximo ou x é maior que máximo, sem sucessor
+    //se não tem máximo ou x é maior ou igual ao máximo, sem sucessor
     if (V->max == NULL || x >= *V->max) return 0;
 
-    //valores podem ser 0 ou 1, se não for 1 então não há sucessor (considerando entradas positivas somente)
+    //valores podem ser 0 ou 1
     if (V->u == 2) {
         if (x == 0 && *V->max == 1) return 1;
         return 0;
     }
 
     unsigned long i = alto(V, x);
-    unsigned long offset = baixo(V, x);
-    vEB* cluster_i = (V->cluster != NULL) ? busca_hash(V->cluster, i) : NULL;
-    
-    //se low(x) < V.cluster[i], sucessor no cluster i
-    if (cluster_i && cluster_i->max && offset < *cluster_i->max) {
-        unsigned long j = sucessor(cluster_i, offset);
-        return indice(V, i, j);
+    unsigned long j = baixo(V, x);
+    vEB* cluster_i = busca_hash(V->cluster, i);
+
+    //se o cluster existe, tem um valor máximo e j < max, o sucessor está no mesmo cluster
+    if (cluster_i && cluster_i->max && j < *cluster_i->max) {
+        unsigned long s = sucessor(cluster_i, j);
+        return indice(V, i, s);
     }
 
-    //caso contrário, sucessor é o mínimo do próximo cluster não vazio
+    //busca no summary o próximo cluster não vazio
     if (V->summary == NULL) return 0;
+
     unsigned long i_succ = sucessor(V->summary, i);
-    if (i_succ == 0) return 0;
+
+    //sucessor não existe se i_succ é inválido
     vEB* cluster_succ = busca_hash(V->cluster, i_succ);
-    if (cluster_succ == NULL) return 0;
+    if (cluster_succ == NULL || cluster_succ->min == NULL) return 0;
 
     return indice(V, i_succ, *cluster_succ->min);
 }
 
 //análoga à função sucessor
 unsigned long predecessor(vEB* V, unsigned long x) {
-    if (V == NULL || V->min == NULL) return ULONG_MAX;
+    if (V == NULL || V->min == NULL) return -1;
 
-    if (x <= *V->min) return ULONG_MAX;
-
-    if (V->max != NULL && x > *V->max) return *V->max;
+    if (x <= *V->min) return -1;
+    if (x > *V->max) return *V->max;
 
     if (V->u == 2) {
-        if (x == 1 && V->min == 0) return 0;
-        return ULONG_MAX;
+        if (x == 1 && *V->min == 0) return 0;
+        return -1;
     }
 
     unsigned long i = alto(V, x);
-    unsigned long offset = baixo(V, x);
-    vEB* cluster_i = (V->cluster != NULL) ? busca_hash(V->cluster, i) : NULL;
+    unsigned long j = baixo(V, x);
 
-    if (cluster_i && cluster_i->min != NULL && offset > *cluster_i->min) {
-        unsigned long j = predecessor(cluster_i, offset);
-        return indice(V, i, j);
+    vEB* cluster_i = busca_hash(V->cluster, i);
+
+    if (cluster_i != NULL && cluster_i->min != NULL && j > *cluster_i->min) {
+        unsigned long offset = predecessor(cluster_i, j);
+        return indice(V, i, offset);
     }
 
-    if (V->summary == NULL) return *V->min;
     unsigned long i_pred = predecessor(V->summary, i);
-    if (i_pred == ULONG_MAX) return *V->min;
-    vEB* cluster_pred = busca_hash(V->cluster, i_pred);
-    if (cluster_pred == NULL || cluster_pred->max == NULL) return *V->min;
 
+    //se i_pred é inválido, então o predecessor é o mínimo
+    if (i_pred == (unsigned long)-1) {
+        return *V->min;
+    }
+
+    //se não for o mínimo, é possível buscar por esse valor no resumo
+    vEB* cluster_pred = busca_hash(V->cluster, i_pred);
     return indice(V, i_pred, *cluster_pred->max);
 }
 
