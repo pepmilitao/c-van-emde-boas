@@ -10,8 +10,8 @@ typedef struct vEBhash {
 } vEBhash;
 
 typedef struct vEB {
-    unsigned long u;
-    unsigned long* min;
+    unsigned long u; //tamanho universo
+    unsigned long* min; //ponteiro assume um valor ou então nulo
     unsigned long* max;
     struct vEBhash* cluster;
     struct vEB* summary;
@@ -19,13 +19,18 @@ typedef struct vEB {
 
 // Tabela de dispersão
 
-unsigned long hash(unsigned long estrela, unsigned long m); //função hash
+// Função hash
+unsigned long hash(unsigned long estrela, unsigned long m);
+
+// Funções criadoras
 vEBhash* cria_tabela(unsigned long m);
 vEBpar* cria_par(unsigned long estrela, vEB* estrutura);
 
+// Aumentar ou diminuir array
 void doubling(vEBhash* vebH);
 void halfing(vEBhash* vebH);
 
+// Operações
 void insercao_hash(vEBhash* vebH, unsigned long estrela, vEB* estrutura);
 vEB* busca_hash(vEBhash* vebH, unsigned long estrela);
 vEB* delecao_hash(vEBhash* vebH, unsigned long estrela);
@@ -39,6 +44,7 @@ vEB* cria_veb(unsigned long u);
 unsigned long alto(vEB* V, unsigned long x);
 unsigned long baixo(vEB* V, unsigned long x);
 unsigned long indice(vEB* V, unsigned long x, unsigned long y);
+int membro_veb(vEB* V, unsigned long x);
 
 // Operações
 unsigned long sucessor(vEB* V, unsigned long x);
@@ -46,6 +52,3 @@ unsigned long predecessor(vEB* V, unsigned long x);
 void insercao_veb(vEB* V, unsigned long x);
 void delecao_item_veb(vEB* V, unsigned long x);
 void imprecao_veb(vEB* V);
-
-void libera_tabela(vEBhash* tabela);
-void libera_veb(vEB* V);
