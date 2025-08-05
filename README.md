@@ -1,6 +1,6 @@
 # Van Emde Boas com tabela de dispersão
 
-# Introdução
+## Introdução
 
 Esse projeto é a implementação de uma van Emde Boas,  uma estrutura recursiva capaz de realizar operações de inserção, deleção, sucessor e predecessor em tempo $O(lglg(n))$, o que é exponencialmente melhor do que outras estruturas de dados que se assemelham a árvores, como árvores binárias de busca. A implementação simples dessa estrutura requer espaço $O(u)$, sendo $u$ o universo trabalhado pela vEB, que são números inteiros de $0$ até $u - 1$. Se forem números de 32 bits, a ordem da dimensão do universo ultrapassa os 4 bilhões. Felizmente é possível implementar esse estrutura de dados utilizando tabelas de dispersão, possibilitando uma utilização de espaço da ordem da quantidade de elementos presentes na van Emde Boas.
 
@@ -9,13 +9,13 @@ Essa estrutura de dados foi implementada utilizando a linguagem C e foi baseada 
 - [Estruturas de Dados Avançadas: 12 Predecessor e van Emde Boas - Victor Campos](https://www.youtube.com/watch?v=q5QBydFU3GU&t=2065s&pp=ygUTdmFuIGVtZGUgYm9hcyB0cmVlcw%3D%3D "Estruturas de Dados Avançadas: 12 Predecessor e van Emde Boas")
 - [van Emde Boas tree - Wikipedia](https://en.wikipedia.org/wiki/Van_Emde_Boas_tree)
 
-# Como executar
+## Como executar
 
 Na pasta raiz do projeto, basta executar o comando `make build` para compilar o projeto e `make run` para executar o projeto, também há o comando `make clean` para excluir os binários pré-compilados, e `make entrada` ou `make saida` para exibir o conteúdo nos arquivos `entrada.txt` e `saida.txt`, respectivamente
 
-# Explicações da implementação
+## Explicações da implementação
 
-## Tabela de dispersão
+### Tabela de dispersão
 
 A tabela de dispersão é uma estrutura de dados que guarda valores em um array com base na sua respectiva chave, que são identificadas por meio de uma função chamada **função hash**, ela mapeia cada valor de um universo $u$ para um conjunto de $m$ elementos, sendo $m << u$.
 
@@ -23,7 +23,7 @@ Todo par chave-valor que será inserido em uma tabela de dispersão passa pela f
 
 Isso já ajuda, mas ainda gera um problema quando pensamos no pior caso de espaço para a van Emde Boas: e se todos os elementos estiverem ocupados? Quer dizer, como nós temos um array com espaço bem menor que o universo, não seria possível armazenar todos os elementos da vEB nele, e não é eficiente criar um array do tamanho do universo da van Emde Boas. Portanto também foi implementadas duas funções: **doubling** e  **halfing**. O doubling dobra o tamanho do array quando ele se torna 75% utilizado ou mais, já o halfing diminui o tamanho do array pela metade caso a sua utilização se torna menor ou igual a 25%. Isso garante que o tamanho do array seja em média da ordem do dobro de elementos da vEB.
 
-## van Emde Boas
+### van Emde Boas
 
 Essa estrutura de dados armazena valores inteiros distintos e possui alguns campos específicos:
 - Mínimo: menor elemento da estrutura e é guardado em um local separado
@@ -37,16 +37,16 @@ A ideia é que o **resumo** informe quais são os clusters não-vazios, indicand
 
 Como dito acima, essa organização permite que operações como inserção, deleção, sucessor e predecessor sejam feitos exponencialmente mais rápido que outras opções como as árvores binárias de busca, apenas com o problema da ordem do espaço ocupado que será mitigado com a utilização de uma tabela hash.
 
-# Geral sobre implementação
+## Geral sobre implementação
 
-## Structs (`veb.h`)
+### Structs (`veb.h`)
 
 | Struct    | Campos                                                                                             | Descrição Geral                                                                                                                                                   |
 | --------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vEBpar`  | `unsigned long estrela` e `struct vEB* estrutura`                                                  | Representa um par (estrela, estrutura), onde `estrela` é o elemento do universo e `estrutura` é a vEB correspondente.                                             |
 | `vEBhash` | `vEBpar** tabela`, `unsigned long n` e `unsigned long m`                                           | Implementa uma tabela de dispersão de pares `vEBpar`, com controle de tamanho usado (`n`) e total (`m`).                                                          |
 | `vEB`     | `unsigned long u`, `unsigned long* min`, `unsigned long* max`, `vEBhash* cluster` e `vEB* summary` | Representa uma árvore van Emde Boas com universo de tamanho `u`, ponteiros para mínimo e máximo, clusters armazenados via hash e um resumo para indexação rápida. |
-## Funções (declaradas no `veb.h` implementadas no `veb.c`)
+### Funções (declaradas no `veb.h` implementadas no `veb.c`)
 
 | Função             | Parâmetros                                               | Descrição Geral                                                       |
 | ------------------ | -------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Como dito acima, essa organização permite que operações como inserção, del
 | `delecao_item_veb` | `(vEB* V, unsigned long x)`                              | Remove `x` da vEB, atualizando estrutura interna conforme necessário. |
 | `imprecao_veb`     | `(vEB* V)`                                               | Imprime os elementos da vEB a partir do nível principal.              |
 
-# Funcionamento geral do projeto
+## Funcionamento geral do projeto
 
 São 5 possíveis operações:
 - `INC`: incluir valor
